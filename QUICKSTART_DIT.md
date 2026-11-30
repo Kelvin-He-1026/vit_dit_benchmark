@@ -9,6 +9,8 @@ Python files and runs one model with batch size 1:
 - `convert.py`: download a pipeline and export its networks to OpenVINO.
 - `app.py`: load the exported pipeline, receive a prompt, and return an image.
 
+The deployment and validation examples use BF16 inference throughout.
+
 This follows the OpenVINO path in [dit/dit_openvino.py](dit/dit_openvino.py).
 The application uses **OpenVINO Runtime through Optimum Intel**. The text
 encoder, diffusion transformer, and VAE decoder execute in OpenVINO; the
@@ -164,9 +166,8 @@ dit-implementation/
       ...                           # other exported configs/components
 ```
 
-**Precision:** `--weight-format fp16` controls stored weights. It is explicit
-because Optimum Intel can otherwise automatically compress large models to
-INT8. Step 3 separately requests BF16 computation through
+**Precision:** `--weight-format fp16` explicitly fixes the stored weight
+format. Step 3 separately requests BF16 computation through
 `INFERENCE_PRECISION_HINT`; the runtime chooses individual operator
 precisions. FP16 storage and BF16 computation are different settings.
 
@@ -205,9 +206,9 @@ from pydantic import BaseModel, Field
 
 MODEL = os.environ.get("MODEL", "sprint-06b")
 THREADS = int(os.environ.get("THREADS", "12"))
-PRECISION = os.environ.get("PRECISION", "bf16")
-if THREADS < 1 or PRECISION not in {"bf16", "f32"}:
-    raise ValueError("Use THREADS >= 1 and PRECISION=bf16 or f32")
+PRECISION = "bf16"
+if THREADS < 1:
+    raise ValueError("Use THREADS >= 1")
 torch.set_num_threads(THREADS)
 torch.set_num_interop_threads(1)
 busy = Lock()
@@ -308,15 +309,15 @@ socket. On the repository's example machine these can be `0-11`. Substitute
 your machine's CPU list, then start the application from `dit-implementation/`:
 
 ```bash
-MODEL=sprint-06b THREADS=12 PRECISION=bf16 \
+MODEL=sprint-06b THREADS=12 \
     taskset -c 0-11 .venv/bin/uvicorn app:app \
     --host 0.0.0.0 --port 7860 --workers 1
 ```
 
 Twelve threads is a starting configuration, not a measured optimum for every
 model. Keep the selected cores on one socket and set `THREADS` to the number
-you assign. For a CPU without native BF16 support, use `PRECISION=f32` and
-validate the resulting latency.
+you assign. This deployment profile requires native BF16 support and fixes
+the inference precision hint to BF16.
 
 Wait for **Application startup complete**, then check:
 
@@ -338,7 +339,7 @@ curl -fS http://127.0.0.1:7860/generate \
 Open `generated.png`. The response headers record the seed and server-side
 generation-plus-PNG time; this excludes network transfer and is not an
 end-to-end latency measurement. Reusing the seed helps compare configurations
-but does not guarantee identical pixels across runtimes or precisions.
+but does not guarantee identical pixels across runtimes.
 
 ## 5. Use another model or stop the deployment
 
@@ -347,7 +348,7 @@ with the matching name; for example:
 
 ```bash
 .venv/bin/python convert.py sana-600m
-MODEL=sana-600m THREADS=12 PRECISION=bf16 \
+MODEL=sana-600m THREADS=12 \
     taskset -c 0-11 .venv/bin/uvicorn app:app \
     --host 0.0.0.0 --port 7860 --workers 1
 ```
@@ -397,6 +398,7 @@ ov_env/bin/python -m dit.dit_openvino \
 This writes paired images under
 `output_<server>_<cpu>_<gpu>/dit_openvino_verify/` and prints PSNR. The left
 image is PyTorch and the right is OpenVINO, using matching prompts and seeds.
+Both use BF16 inference; the OpenVINO export stores its weights as FP16.
 PSNR is a comparison aid; the command does not enforce a quality acceptance
 threshold. Inspect the images. The benchmark export lives separately in
 `models/openvino/<org>_<model>/fp16/`, not the standalone application's model
@@ -442,9 +444,6 @@ the output root. To update the repository's consolidated CSVs:
 ov_env/bin/python consolidate_results.py
 ```
 
-OpenVINO uses `--ov-weights int8` for optional weight-only compression of all
-exported network components. This differs from the PyTorch denoiser's
-`--quant` recipes. Validate image quality before using compressed weights.
 OpenVINO already compiles its networks: omit `--compile`, and use CPU.
 In `dit.dit_benchmark`, `--backend openvino` requires `--throughput`.
 
