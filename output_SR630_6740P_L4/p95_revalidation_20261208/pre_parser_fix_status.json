@@ -1,0 +1,99 @@
+{
+  "status": "running",
+  "started_utc": "2026-12-08T19:38:36.479992+00:00",
+  "methodology": "Original harness, explicit rates; model-based verdicts retained. FP16 weights, BF16 compute, batch 1, native resolution and steps. About 2 min unscored warmup and 5 min scored arrivals per level. Rates with rising backlog or failed stability checks are not sustainable capacity.",
+  "cases": [
+    {
+      "name": "sdxl-turbo",
+      "model": "stabilityai/sdxl-turbo",
+      "replicas": 12,
+      "threads": 8,
+      "rates": [
+        299,
+        306,
+        332
+      ],
+      "warmup": 600,
+      "requests": 1500
+    },
+    {
+      "name": "sprint-06b",
+      "model": "Efficient-Large-Model/Sana_Sprint_0.6B_1024px_diffusers",
+      "replicas": 8,
+      "threads": 12,
+      "rates": [
+        138,
+        142,
+        154
+      ],
+      "warmup": 300,
+      "requests": 700
+    },
+    {
+      "name": "sprint-16b",
+      "model": "Efficient-Large-Model/Sana_Sprint_1.6B_1024px_diffusers",
+      "replicas": 4,
+      "threads": 24,
+      "rates": [
+        92,
+        97,
+        105
+      ],
+      "warmup": 200,
+      "requests": 500
+    }
+  ],
+  "runs": [
+    {
+      "model": "sdxl-turbo",
+      "phase": "sustained",
+      "seed": 42,
+      "command": [
+        "/home/lhe4/vit_dit_first_cut/ov_env/bin/python",
+        "-m",
+        "dit.server_dit_benchmark",
+        "--backend",
+        "openvino",
+        "--ov-weights",
+        "fp16",
+        "--device",
+        "cpu",
+        "--dtype",
+        "bfloat16",
+        "--model",
+        "stabilityai/sdxl-turbo",
+        "--replicas",
+        "12",
+        "--threads",
+        "8",
+        "--cpu-cores",
+        "0-95",
+        "--max-batch-size",
+        "1",
+        "--batch-timeout-ms",
+        "0",
+        "--sla-s",
+        "30",
+        "--requests",
+        "1500",
+        "--warmup-requests",
+        "600",
+        "--calibrate",
+        "5",
+        "--save-images",
+        "0",
+        "--seed",
+        "42",
+        "--sweep",
+        "299.0000,306.0000,332.0000",
+        "--run-code",
+        "ov-p95-revalidation"
+      ],
+      "log": "/home/lhe4/vit_dit_first_cut/output_SR630_6740P_L4/p95_revalidation_20261208/sdxl-turbo-sustained-s42.log",
+      "started_utc": "2026-12-08T19:38:36.480671+00:00",
+      "pid": 337191
+    }
+  ],
+  "observations": [],
+  "current": "sdxl-turbo-sustained-s42"
+}

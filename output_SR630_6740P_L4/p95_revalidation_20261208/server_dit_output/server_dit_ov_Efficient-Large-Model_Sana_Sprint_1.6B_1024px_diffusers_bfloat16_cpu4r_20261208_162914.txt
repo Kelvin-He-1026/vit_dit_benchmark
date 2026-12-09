@@ -1,0 +1,74 @@
+Timestamp  : 20261208_162914
+Run code   : ov-p95-revalidation
+Script     : server_dit_ov
+Backend    : openvino
+Model      : Efficient-Large-Model/Sana_Sprint_1.6B_1024px_diffusers
+Dataset    : byliutao/coco2014val_10k (prompts)
+Device     : cpu
+Server     : ThinkSystem SR630 V4
+CPU        : Intel(R) Xeon(R) 6740P
+CPU cores  : 96 logical, 96 physical, 2 sockets
+GPU        : NVIDIA L4 x2
+Dtype      : bfloat16
+Resolution : 1024x1024
+Steps      : 4
+Seed       : 42
+OpenVINO   : openvino 2026.4.1, optimum-intel 2.2.0 (CPU plugin, fp16 weights, inference precision bf16, dynamic shapes, 1 stream per replica, pinned)
+OV weights : fp16
+Quant      : disabled
+Replicas   : 4
+Devices    : cpu
+CPU bind   : 0-95
+Threads    : 24
+Batch size : 1 (max)
+Batch wait : 0 ms
+Allocator  : default
+Workload   : interactive
+Think time : 30 s
+SLA        : p95 end-to-end <= 30 s
+Drop after : 2x SLA queued (60 s)
+Requests   : 500 scored + 200 warmup per level
+Calibrate  : 5 generations per replica
+Early stop : enabled
+OV model   : /home/lhe4/vit_dit_first_cut/models/openvino/Efficient-Large-Model_Sana_Sprint_1.6B_1024px_diffusers/fp16
+Compile    : disabled (OpenVINO compiles the graph itself; torch.compile does not apply)
+  replica 0: cpu, 24 OpenVINO threads, 1 stream, bf16, pinning True, 24 cores visible
+  replica 1: cpu, 24 OpenVINO threads, 1 stream, bf16, pinning True, 24 cores visible
+  replica 2: cpu, 24 OpenVINO threads, 1 stream, bf16, pinning True, 24 cores visible
+  replica 3: cpu, 24 OpenVINO threads, 1 stream, bf16, pinning True, 24 cores visible
+  replica 0: warmed batch 1..1 in 3 s
+  replica 1: warmed batch 1..1 in 3 s
+  replica 2: warmed batch 1..1 in 3 s
+  replica 3: warmed batch 1..1 in 3 s
+
+=== CALIBRATION (batch 1, sequential, per replica) ===
+  replica 0: service mean 2.538 s  text 0.216  denoise 1.293  decode 1.023  jpeg 0.004
+  replica 1: service mean 2.513 s  text 0.209  denoise 1.273  decode 1.026  jpeg 0.004
+  replica 2: service mean 2.452 s  text 0.207  denoise 1.230  decode 1.009  jpeg 0.004
+  replica 3: service mean 2.463 s  text 0.208  denoise 1.242  decode 1.007  jpeg 0.004
+  service_mean_s      : 2.492
+  service_p95_s       : 2.550
+  service_cv2         : 0.0002
+  mu_rps              : 1.6054  (96.32 req/min, batch 1, all replicas)
+Resource monitor: RAPL counters unreadable, CPU power disabled
+Monitor    : host=psutil device=off cpu_power=off every 1000 ms
+
+=== SWEEP ===
+->  102.940 req/min  rho= 1.07  700 arrivals, ~7 min unless stopped early
+   p50=  13.06  p95=  26.92  p99=  28.33 s  ok=500/500  drop=0  batch=1.00  thr=92.92 img/min  cap=97.36/min  FAIL  overloaded: offered 102.94/min >= measured capacity 97.36/min (rho 1.06); met the SLA only because the level ended
+
+=== RESULT ===
+sla_seconds             : 30
+sla_percentile          : 95
+workload                : interactive
+calibrated_mu_rps       : 1.60541
+calibrated_service_s    : 2.4916
+replica_rss_gib_max     : 16.84
+max_qps                 : 0
+max_requests_per_minute : 0
+max_concurrent_users    : 0
+verdict                 : SLA unmet at every level tried
+
+=== LADDER ===
+  req/min   rho   p50 s   p95 s   p99 s  mean s  pred s  img/min attain% drop batch qmax  cores  gpu%      W  verdict
+  102.940  1.07   13.06   26.92   28.33   13.40     inf    92.92   100.0    0  1.00   43   92.2     -      -  FAIL overloaded: offered 102.94/min >= measured capacity 97.36/min (rho 1.06); met the SLA only because the level ended

@@ -1,0 +1,1 @@
+model,phase,seed,offered_rpm,p95_s,mean_s,images_per_minute,estimated_capacity_rpm,verdict,reason,resolved,ok,scored_arrival_span_s,first_half_p95_s,second_half_p95_s,requests_csv

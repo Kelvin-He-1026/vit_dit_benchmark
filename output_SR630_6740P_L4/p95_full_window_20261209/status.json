@@ -1,0 +1,148 @@
+{
+  "started_utc": "2026-12-09T00:02:46+00:00",
+  "plan": [
+    {
+      "model": "sdxl-turbo",
+      "offered_rpm": 301,
+      "seed": 42
+    },
+    {
+      "model": "sdxl-turbo",
+      "offered_rpm": 301,
+      "seed": 43
+    },
+    {
+      "model": "sdxl-turbo",
+      "offered_rpm": 303,
+      "seed": 42
+    },
+    {
+      "model": "sdxl-turbo",
+      "offered_rpm": 303,
+      "seed": 43
+    },
+    {
+      "model": "sprint-16b",
+      "offered_rpm": 94,
+      "seed": 42
+    },
+    {
+      "model": "sprint-16b",
+      "offered_rpm": 94,
+      "seed": 43
+    },
+    {
+      "model": "sprint-16b",
+      "offered_rpm": 95,
+      "seed": 42
+    },
+    {
+      "model": "sprint-16b",
+      "offered_rpm": 95,
+      "seed": 43
+    },
+    {
+      "model": "sprint-16b",
+      "offered_rpm": 96,
+      "seed": 42
+    },
+    {
+      "model": "sprint-16b",
+      "offered_rpm": 96,
+      "seed": 43
+    }
+  ],
+  "observations": [
+    {
+      "model": "sdxl-turbo",
+      "offered_rpm": 301,
+      "seed": 42,
+      "p95_s": 62.15862,
+      "requests_scored": 4515,
+      "resolved": 4515,
+      "ok": 4464,
+      "dropped": 51,
+      "completed_images_per_min": 279.2537,
+      "estimated_capacity_rpm": 284.624,
+      "benchmark_verdict": "FAIL",
+      "benchmark_reason": "p95 62.16 > 30 s",
+      "scored_arrival_span_s": 897.1321,
+      "source_log": "/home/lhe4/vit_dit_first_cut/output_SR630_6740P_L4/p95_full_window_20261209/sdxl-turbo-301rpm-s42-01.log",
+      "requests_csv": "/home/lhe4/vit_dit_first_cut/output_SR630_6740P_L4/p95_full_window_20261209/server_dit_output/server_dit_ov_stabilityai_sdxl-turbo_bfloat16_cpu12r_20261208_190247_requests.csv"
+    },
+    {
+      "model": "sdxl-turbo",
+      "offered_rpm": 301,
+      "seed": 43,
+      "p95_s": 62.24428,
+      "requests_scored": 4515,
+      "resolved": 4515,
+      "ok": 4426,
+      "dropped": 89,
+      "completed_images_per_min": 276.113,
+      "estimated_capacity_rpm": 284.8914,
+      "benchmark_verdict": "FAIL",
+      "benchmark_reason": "p95 62.24 > 30 s",
+      "scored_arrival_span_s": 900.7681,
+      "source_log": "/home/lhe4/vit_dit_first_cut/output_SR630_6740P_L4/p95_full_window_20261209/sdxl-turbo-301rpm-s43-01.log",
+      "requests_csv": "/home/lhe4/vit_dit_first_cut/output_SR630_6740P_L4/p95_full_window_20261209/server_dit_output/server_dit_ov_stabilityai_sdxl-turbo_bfloat16_cpu12r_20261208_192431_requests.csv"
+    }
+  ],
+  "warmup_min_target": 5,
+  "scored_min_target": 15,
+  "attempt": 1,
+  "status": "running",
+  "current": {
+    "model": "sdxl-turbo",
+    "offered_rpm": 303,
+    "seed": 42,
+    "started_utc": "2026-12-09T00:46:02+00:00",
+    "log": "/home/lhe4/vit_dit_first_cut/output_SR630_6740P_L4/p95_full_window_20261209/sdxl-turbo-303rpm-s42-01.log",
+    "command": [
+      "/home/lhe4/vit_dit_first_cut/ov_env/bin/python",
+      "-m",
+      "dit.server_dit_benchmark",
+      "--backend",
+      "openvino",
+      "--ov-weights",
+      "fp16",
+      "--device",
+      "cpu",
+      "--dtype",
+      "bfloat16",
+      "--model",
+      "stabilityai/sdxl-turbo",
+      "--replicas",
+      "12",
+      "--threads",
+      "8",
+      "--cpu-cores",
+      "0-95",
+      "--max-batch-size",
+      "1",
+      "--batch-timeout-ms",
+      "0",
+      "--steps",
+      "4",
+      "--sla-s",
+      "30",
+      "--sla-percentile",
+      "95",
+      "--sweep",
+      "303",
+      "--no-early-stop",
+      "--warmup-requests",
+      "1515",
+      "--requests",
+      "4545",
+      "--calibrate",
+      "5",
+      "--save-images",
+      "0",
+      "--seed",
+      "42",
+      "--run-code",
+      "ov-p95-full-window"
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+Timestamp  : 20261208_154218
+Run code   : ov-p95-revalidation
+Script     : server_dit_ov
+Backend    : openvino
+Model      : Efficient-Large-Model/Sana_Sprint_0.6B_1024px_diffusers
+Dataset    : byliutao/coco2014val_10k (prompts)
+Device     : cpu
+Server     : ThinkSystem SR630 V4
+CPU        : Intel(R) Xeon(R) 6740P
+CPU cores  : 96 logical, 96 physical, 2 sockets
+GPU        : NVIDIA L4 x2
+Dtype      : bfloat16
+Resolution : 1024x1024
+Steps      : 4
+Seed       : 42
+OpenVINO   : openvino 2026.4.1, optimum-intel 2.2.0 (CPU plugin, fp16 weights, inference precision bf16, dynamic shapes, 1 stream per replica, pinned)
+OV weights : fp16
+Quant      : disabled
+Replicas   : 8
+Devices    : cpu
+CPU bind   : 0-95
+Threads    : 12
+Batch size : 1 (max)
+Batch wait : 0 ms
+Allocator  : default
+Workload   : interactive
+Think time : 30 s
+SLA        : p95 end-to-end <= 30 s
+Drop after : 2x SLA queued (60 s)
+Requests   : 700 scored + 300 warmup per level
+Calibrate  : 5 generations per replica
+Early stop : enabled
+OV model   : /home/lhe4/vit_dit_first_cut/models/openvino/Efficient-Large-Model_Sana_Sprint_0.6B_1024px_diffusers/fp16
+Compile    : disabled (OpenVINO compiles the graph itself; torch.compile does not apply)
+  replica 0: cpu, 12 OpenVINO threads, 1 stream, bf16, pinning True, 12 cores visible
+  replica 1: cpu, 12 OpenVINO threads, 1 stream, bf16, pinning True, 12 cores visible
+  replica 2: cpu, 12 OpenVINO threads, 1 stream, bf16, pinning True, 12 cores visible
+  replica 3: cpu, 12 OpenVINO threads, 1 stream, bf16, pinning True, 12 cores visible
+  replica 4: cpu, 12 OpenVINO threads, 1 stream, bf16, pinning True, 12 cores visible
+  replica 5: cpu, 12 OpenVINO threads, 1 stream, bf16, pinning True, 12 cores visible
+  replica 6: cpu, 12 OpenVINO threads, 1 stream, bf16, pinning True, 12 cores visible
+  replica 7: cpu, 12 OpenVINO threads, 1 stream, bf16, pinning True, 12 cores visible
+  replica 0: warmed batch 1..1 in 4 s
+  replica 1: warmed batch 1..1 in 5 s
+  replica 2: warmed batch 1..1 in 5 s
+  replica 3: warmed batch 1..1 in 5 s
+  replica 4: warmed batch 1..1 in 4 s
+  replica 5: warmed batch 1..1 in 4 s
+  replica 6: warmed batch 1..1 in 5 s
+  replica 7: warmed batch 1..1 in 5 s
+
+=== CALIBRATION (batch 1, sequential, per replica) ===
+  replica 0: service mean 3.562 s  text 0.400  denoise 1.099  decode 2.060  jpeg 0.003
+  replica 1: service mean 3.514 s  text 0.402  denoise 1.070  decode 2.038  jpeg 0.003
+  replica 2: service mean 3.528 s  text 0.409  denoise 1.063  decode 2.053  jpeg 0.003
+  replica 3: service mean 3.571 s  text 0.398  denoise 1.067  decode 2.102  jpeg 0.004
+  replica 4: service mean 3.457 s  text 0.366  denoise 1.028  decode 2.059  jpeg 0.003
+  replica 5: service mean 3.383 s  text 0.389  denoise 1.007  decode 1.983  jpeg 0.003
+  replica 6: service mean 3.407 s  text 0.351  denoise 1.021  decode 2.031  jpeg 0.003
+  replica 7: service mean 3.441 s  text 0.377  denoise 1.040  decode 2.021  jpeg 0.003
+  service_mean_s      : 3.483
+  service_p95_s       : 3.588
+  service_cv2         : 0.0004
+  mu_rps              : 2.2969  (137.82 req/min, batch 1, all replicas)
+Resource monitor: RAPL counters unreadable, CPU power disabled
+Monitor    : host=psutil device=off cpu_power=off every 1000 ms
+
+=== SWEEP ===
+->  157.050 req/min  rho= 1.14  1000 arrivals, ~6 min unless stopped early
+   p50=  24.99  p95=  29.94  p99=  31.02 s  ok=700/700  drop=0  batch=1.00  thr=136.61 img/min  cap=141.04/min  FAIL  overloaded: offered 157.05/min >= measured capacity 141.04/min (rho 1.11); met the SLA only because the level ended
+
+=== RESULT ===
+sla_seconds             : 30
+sla_percentile          : 95
+workload                : interactive
+calibrated_mu_rps       : 2.29693
+calibrated_service_s    : 3.4829
+replica_rss_gib_max     : 13.01
+max_qps                 : 0
+max_requests_per_minute : 0
+max_concurrent_users    : 0
+verdict                 : SLA unmet at every level tried
+
+=== LADDER ===
+  req/min   rho   p50 s   p95 s   p99 s  mean s  pred s  img/min attain% drop batch qmax  cores  gpu%      W  verdict
+  157.050  1.14   24.99   29.94   31.02   22.17     inf   136.61    95.6    0  1.00   68   94.4     -      -  FAIL overloaded: offered 157.05/min >= measured capacity 141.04/min (rho 1.11); met the SLA only because the level ended

@@ -1,0 +1,32 @@
+Sustained OpenVINO p95 revalidation
+Status: complete
+Original harness, explicit rates; model-based verdicts retained. FP16 weights, BF16 compute, batch 1, native resolution and steps. About 2 min unscored warmup and 5 min scored arrivals per level. Rates with rising backlog or failed stability checks are not sustainable capacity.
+
+sdxl-turbo
+  sustained seed=42 offered=299.000/min p95=9.9154s completed=290.75/min PASS ok
+  sustained seed=42 offered=306.000/min p95=11.2059s completed=294.78/min FAIL overloaded: offered 306.00/min >= measured capacity 304.06/min (rho 1.01); met the SLA only because the level ended
+  sustained seed=42 offered=332.000/min p95=29.1181s completed=294.9/min FAIL overloaded: offered 332.00/min >= measured capacity 303.41/min (rho 1.09); met the SLA only because the level ended
+  repeat seed=43 offered=299.000/min p95=15.267s completed=294.02/min PASS ok
+  Highest passing observation: 299.000/min, p95=9.9154s (each observation has its own seed and finite window).
+  Closest observed p95 below 30: 29.1181s at 332.000/min; verdict=FAIL. A FAIL remains a FAIL even if observed p95 is below 30.
+
+sprint-06b
+  sustained seed=42 offered=138.000/min p95=10.3001s completed=129.61/min PASS ok
+  sustained seed=42 offered=142.000/min p95=12.7447s completed=133.36/min PASS ok
+  sustained seed=42 offered=154.000/min p95=22.8503s completed=138.3/min FAIL overloaded: offered 154.00/min >= measured capacity 142.11/min (rho 1.08); met the SLA only because the level ended
+  refine1 seed=42 offered=160.160/min p95=32.4411s completed=131.46/min FAIL stopped early: 44 scored misses already put p95 over the SLA
+  refine2 seed=42 offered=157.050/min p95=29.944s completed=136.61/min FAIL overloaded: offered 157.05/min >= measured capacity 141.04/min (rho 1.11); met the SLA only because the level ended
+  repeat seed=43 offered=142.000/min p95=27.5422s completed=136.38/min FAIL overloaded: offered 142.00/min >= measured capacity 141.19/min (rho 1.01); met the SLA only because the level ended
+  Highest passing observation: 142.000/min, p95=12.7447s (each observation has its own seed and finite window).
+  Closest observed p95 below 30: 29.944s at 157.050/min; verdict=FAIL. A FAIL remains a FAIL even if observed p95 is below 30.
+
+sprint-16b
+  sustained seed=42 offered=92.000/min p95=10.3088s completed=88.93/min PASS ok
+  sustained seed=42 offered=97.000/min p95=17.7944s completed=90.88/min FAIL no steady state under SLA: queue would settle at mean 131.5 s at rho 1.00
+  sustained seed=42 offered=105.000/min p95=30.3777s completed=93.54/min FAIL stopped early: 30 scored misses already put p95 over the SLA
+  refine1 seed=42 offered=100.921/min p95=23.9741s completed=92.14/min FAIL overloaded: offered 100.92/min >= measured capacity 97.32/min (rho 1.04); met the SLA only because the level ended
+  refine2 seed=42 offered=102.940/min p95=26.9173s completed=92.92/min FAIL overloaded: offered 102.94/min >= measured capacity 97.36/min (rho 1.06); met the SLA only because the level ended
+  repeat seed=43 offered=92.000/min p95=18.7987s completed=94.22/min PASS ok
+  Highest passing observation: 92.000/min, p95=10.3088s (each observation has its own seed and finite window).
+  Closest observed p95 below 30: 26.9173s at 102.940/min; verdict=FAIL. A FAIL remains a FAIL even if observed p95 is below 30.
+

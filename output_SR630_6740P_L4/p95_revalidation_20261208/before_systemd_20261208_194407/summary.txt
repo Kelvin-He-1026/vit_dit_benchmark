@@ -1,0 +1,10 @@
+Sustained OpenVINO p95 revalidation
+Status: running
+Original harness, explicit rates; model-based verdicts retained. FP16 weights, BF16 compute, batch 1, native resolution and steps. About 2 min unscored warmup and 5 min scored arrivals per level. Rates with rising backlog or failed stability checks are not sustainable capacity.
+
+sdxl-turbo
+
+sprint-06b
+
+sprint-16b
+
