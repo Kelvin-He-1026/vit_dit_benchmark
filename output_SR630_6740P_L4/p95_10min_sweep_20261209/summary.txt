@@ -1,0 +1,52 @@
+OpenVINO p95 latency sweep
+Run status is complete.
+
+SDXL-Turbo and Sana-Sprint 1.6B use 600-second scored arrival windows.
+Each model walks the configured rates in order until p95 exceeds 30 s.
+Sana-Sprint 0.6B uses the existing Dec 8 results with about 5 min of scoring.
+Requests dropped or failed are scored as infinite latency.
+The p95 at low rates is sensitive to individual requests because the sample is small.
+
+Boundary refinement is complete.
+The endpoints bracket the 30 s measured p95 threshold. The target gap is at most 5% of the passing rate.
+  SDXL-Turbo: 296 req/min (p95 22.05 s) to 304.437 req/min (p95 34.81 s), gap 2.85%.
+  Sana-Sprint 1.6B: 86.673 req/min (p95 28.76 s) to 90.51 req/min (p95 48.55 s), gap 4.43%.
+
+SDXL-Turbo
+  1 req/min, seed 42, p95 2.317 s (at or below 30 s), 15/15 scored requests resolved, 0 dropped.
+  2 req/min, seed 42, p95 2.253 s (at or below 30 s), 27/27 scored requests resolved, 0 dropped.
+  4 req/min, seed 42, p95 2.301 s (at or below 30 s), 48/48 scored requests resolved, 0 dropped.
+  8 req/min, seed 42, p95 2.252 s (at or below 30 s), 86/86 scored requests resolved, 0 dropped.
+  16 req/min, seed 42, p95 2.253 s (at or below 30 s), 164/164 scored requests resolved, 0 dropped.
+  32 req/min, seed 42, p95 2.298 s (at or below 30 s), 303/303 scored requests resolved, 0 dropped.
+  64 req/min, seed 42, p95 2.319 s (at or below 30 s), 629/629 scored requests resolved, 0 dropped.
+  128 req/min, seed 42, p95 2.366 s (at or below 30 s), 1259/1259 scored requests resolved, 0 dropped.
+  256 req/min, seed 42, p95 5.112 s (at or below 30 s), 2507/2507 scored requests resolved, 0 dropped.
+  279.17 req/min, seed 42, p95 10.08 s (at or below 30 s), 2754/2754 scored requests resolved, 0 dropped.
+  291.53 req/min, seed 42, p95 14.28 s (at or below 30 s), 2886/2886 scored requests resolved, 0 dropped.
+  296 req/min, seed 42, p95 22.05 s (at or below 30 s), 2911/2911 scored requests resolved, 0 dropped.
+  304.437 req/min, seed 42, p95 34.81 s (above 30 s), 2973/2973 scored requests resolved, 0 dropped.
+  362.039 req/min, seed 42, p95 inf s (above 30 s), 3570/3570 scored requests resolved, 442 dropped.
+  512 req/min, seed 42, p95 inf s (above 30 s), 5110/5110 scored requests resolved, 1960 dropped.
+
+Sana-Sprint 0.6B
+  138 req/min, seed 42, p95 10.3 s (at or below 30 s), 700/700 scored requests resolved, 0 dropped.
+  142 req/min, seed 42, p95 12.74 s (at or below 30 s), 700/700 scored requests resolved, 0 dropped.
+  142 req/min, seed 43, p95 27.54 s (at or below 30 s), 700/700 scored requests resolved, 0 dropped.
+  154 req/min, seed 42, p95 22.85 s (at or below 30 s), 700/700 scored requests resolved, 0 dropped.
+  157.05 req/min, seed 42, p95 29.94 s (at or below 30 s), 700/700 scored requests resolved, 0 dropped.
+  160.16 req/min, seed 42, p95 32.44 s (partial window), 372/700 scored requests resolved, 0 dropped.
+
+Sana-Sprint 1.6B
+  1 req/min, seed 42, p95 2.402 s (at or below 30 s), 15/15 scored requests resolved, 0 dropped.
+  2 req/min, seed 42, p95 2.401 s (at or below 30 s), 27/27 scored requests resolved, 0 dropped.
+  4 req/min, seed 42, p95 2.548 s (at or below 30 s), 48/48 scored requests resolved, 0 dropped.
+  8 req/min, seed 42, p95 2.719 s (at or below 30 s), 86/86 scored requests resolved, 0 dropped.
+  16 req/min, seed 42, p95 2.799 s (at or below 30 s), 164/164 scored requests resolved, 0 dropped.
+  32 req/min, seed 42, p95 3.179 s (at or below 30 s), 303/303 scored requests resolved, 0 dropped.
+  64 req/min, seed 42, p95 6.481 s (at or below 30 s), 629/629 scored requests resolved, 0 dropped.
+  76.109 req/min, seed 42, p95 10.6 s (at or below 30 s), 745/745 scored requests resolved, 0 dropped.
+  82.998 req/min, seed 42, p95 24.19 s (at or below 30 s), 799/799 scored requests resolved, 0 dropped.
+  86.673 req/min, seed 42, p95 28.76 s (at or below 30 s), 833/833 scored requests resolved, 0 dropped.
+  90.51 req/min, seed 42, p95 48.55 s (above 30 s), 863/863 scored requests resolved, 0 dropped.
+  128 req/min, seed 42, p95 inf s (above 30 s), 1259/1259 scored requests resolved, 353 dropped.

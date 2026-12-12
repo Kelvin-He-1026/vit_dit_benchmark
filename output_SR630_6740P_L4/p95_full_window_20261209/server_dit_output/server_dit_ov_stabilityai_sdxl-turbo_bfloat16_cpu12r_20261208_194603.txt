@@ -1,0 +1,98 @@
+Timestamp  : 20261208_194603
+Run code   : ov-p95-full-window
+Script     : server_dit_ov
+Backend    : openvino
+Model      : stabilityai/sdxl-turbo
+Dataset    : byliutao/coco2014val_10k (prompts)
+Device     : cpu
+Server     : ThinkSystem SR630 V4
+CPU        : Intel(R) Xeon(R) 6740P
+CPU cores  : 96 logical, 96 physical, 2 sockets
+GPU        : NVIDIA L4 x2
+Dtype      : bfloat16
+Resolution : 512x512
+Steps      : 4
+Seed       : 42
+OpenVINO   : openvino 2026.4.1, optimum-intel 2.2.0 (CPU plugin, fp16 weights, inference precision bf16, dynamic shapes, 1 stream per replica, pinned)
+OV weights : fp16
+Quant      : disabled
+Replicas   : 12
+Devices    : cpu
+CPU bind   : 0-95
+Threads    : 8
+Batch size : 1 (max)
+Batch wait : 0 ms
+Allocator  : default
+Workload   : interactive
+Think time : 30 s
+SLA        : p95 end-to-end <= 30 s
+Drop after : 2x SLA queued (60 s)
+Requests   : 4545 scored + 1515 warmup per level
+Calibrate  : 5 generations per replica
+Early stop : disabled
+OV model   : /home/lhe4/vit_dit_first_cut/models/openvino/stabilityai_sdxl-turbo/fp16
+Compile    : disabled (OpenVINO compiles the graph itself; torch.compile does not apply)
+  replica 0: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 1: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 2: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 3: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 4: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 5: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 6: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 7: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 8: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 9: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 10: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 11: cpu, 8 OpenVINO threads, 1 stream, bf16, pinning True, 8 cores visible
+  replica 0: warmed batch 1..1 in 6 s
+  replica 1: warmed batch 1..1 in 7 s
+  replica 2: warmed batch 1..1 in 6 s
+  replica 3: warmed batch 1..1 in 6 s
+  replica 4: warmed batch 1..1 in 7 s
+  replica 5: warmed batch 1..1 in 6 s
+  replica 6: warmed batch 1..1 in 7 s
+  replica 7: warmed batch 1..1 in 6 s
+  replica 8: warmed batch 1..1 in 6 s
+  replica 9: warmed batch 1..1 in 6 s
+  replica 10: warmed batch 1..1 in 7 s
+  replica 11: warmed batch 1..1 in 7 s
+
+=== CALIBRATION (batch 1, sequential, per replica) ===
+  replica 0: service mean 2.930 s  text 0.184  denoise 2.039  decode 0.706  jpeg 0.001
+  replica 1: service mean 2.512 s  text 0.099  denoise 1.816  decode 0.595  jpeg 0.001
+  replica 2: service mean 2.497 s  text 0.055  denoise 1.883  decode 0.558  jpeg 0.001
+  replica 3: service mean 2.382 s  text 0.084  denoise 1.730  decode 0.567  jpeg 0.001
+  replica 4: service mean 2.530 s  text 0.122  denoise 1.838  decode 0.569  jpeg 0.002
+  replica 5: service mean 2.547 s  text 0.200  denoise 1.759  decode 0.587  jpeg 0.001
+  replica 6: service mean 2.349 s  text 0.088  denoise 1.713  decode 0.547  jpeg 0.001
+  replica 7: service mean 2.816 s  text 0.004  denoise 2.152  decode 0.659  jpeg 0.001
+  replica 8: service mean 2.392 s  text 0.098  denoise 1.737  decode 0.556  jpeg 0.001
+  replica 9: service mean 2.409 s  text 0.088  denoise 1.722  decode 0.598  jpeg 0.001
+  replica 10: service mean 2.393 s  text 0.113  denoise 1.717  decode 0.562  jpeg 0.001
+  replica 11: service mean 2.348 s  text 0.098  denoise 1.707  decode 0.542  jpeg 0.001
+  service_mean_s      : 2.509
+  service_p95_s       : 2.973
+  service_cv2         : 0.0188
+  mu_rps              : 4.7830  (286.98 req/min, batch 1, all replicas)
+Resource monitor: RAPL counters unreadable, CPU power disabled
+Monitor    : host=psutil device=off cpu_power=off every 1000 ms
+
+=== SWEEP ===
+->  303.000 req/min  rho= 1.06  6060 arrivals, ~20 min unless stopped early
+   p50=  40.85  p95=  62.26  p99=    inf s  ok=4455/4545  drop=90  batch=1.00  thr=278.99 img/min  cap=284.67/min  FAIL  p95 62.26 > 30 s
+
+=== RESULT ===
+sla_seconds             : 30
+sla_percentile          : 95
+workload                : interactive
+calibrated_mu_rps       : 4.78304
+calibrated_service_s    : 2.5089
+replica_rss_gib_max     : 14.26
+max_qps                 : 0
+max_requests_per_minute : 0
+max_concurrent_users    : 0
+verdict                 : SLA unmet at every level tried
+
+=== LADDER ===
+  req/min   rho   p50 s   p95 s   p99 s  mean s  pred s  img/min attain% drop batch qmax  cores  gpu%      W  verdict
+  303.000  1.06   40.85   62.26     inf   42.85     inf   278.99    26.4   90  1.00  317   92.8     -      -  FAIL p95 62.26 > 30 s

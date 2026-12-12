@@ -363,6 +363,11 @@ def parse_args():
         help="Scored requests per level. Default 100 on CPU, 200 on CUDA.",
     )
     m.add_argument(
+        "--level-seconds", type=float, default=None,
+        help="Fixed duration of scored Poisson arrivals per level, instead of "
+        "--requests. Requests arriving in this window are scored after they resolve.",
+    )
+    m.add_argument(
         "--warmup-requests", type=int, default=10,
         help="Unscored arrivals at the start of each level, so scoring does "
         "not begin on an empty queue (default 10).",
@@ -404,6 +409,11 @@ def parse_args():
         "--sweep", default=None,
         help="Explicit arrival rates in requests/MINUTE, comma separated. "
         "Replaces the ladder and bisection.",
+    )
+    sw.add_argument(
+        "--stop-on-p95-fail", action="store_true",
+        help="With --sweep and --no-early-stop, finish each level and stop "
+        "increasing the rate when its measured p95 exceeds the SLA.",
     )
     sw.add_argument(
         "--force-sweep", action="store_true",
@@ -1019,8 +1029,19 @@ def definite_fail_count(n, pct):
 async def run_level(router, rate, args, prompts):
     """Drive one arrival rate. Returns (requests, depth samples, aborted)."""
     rng = random.Random(args.seed)
-    n_total = args.warmup_requests + args.requests
-    offsets = poisson_offsets(rate, n_total, rng)
+    if args.level_seconds is None:
+        n_total = args.warmup_requests + args.requests
+        offsets = poisson_offsets(rate, n_total, rng)
+        cutoff = None
+    else:
+        offsets = poisson_offsets(rate, args.warmup_requests, rng)
+        offset = offsets[-1] if offsets else 0.0
+        cutoff = offset + args.level_seconds
+        while True:
+            offset += rng.expovariate(rate)
+            if offset >= cutoff:
+                break
+            offsets.append(offset)
     t0 = time.perf_counter() + 0.1
     reqs = [
         Request(index=i, scheduled=t0 + off, measured=i >= args.warmup_requests,
@@ -1029,7 +1050,8 @@ async def run_level(router, rate, args, prompts):
     ]
 
     sla_s = args.sla_s
-    fail_at = definite_fail_count(args.requests, args.sla_percentile)
+    scored_count = len(reqs) - args.warmup_requests
+    fail_at = definite_fail_count(scored_count, args.sla_percentile)
     misses = 0
     abort = asyncio.Event()
 
@@ -1074,6 +1096,13 @@ async def run_level(router, rate, args, prompts):
             continue
         tasks.append(asyncio.create_task(router.submit(req)))
 
+    if cutoff is not None and not abort.is_set():
+        remaining = t0 + cutoff - time.perf_counter()
+        if remaining > 0:
+            try:
+                await asyncio.wait_for(abort.wait(), remaining)
+            except asyncio.TimeoutError:
+                pass
     await asyncio.gather(*tasks)
     done_event.set()
     watcher.cancel()
@@ -1191,6 +1220,8 @@ def score_level(reqs, depth_samples, aborted, rate, args, model, sampler):
     if not ok:
         out.update(passed=False, stable=False,
                    reason="no scored request completed")
+        if args.level_seconds is not None and resolved:
+            out.update(p95_s=math.inf, sla_actual_s=math.inf)
         return out
 
     lat = [r.latency for r in resolved]
@@ -1258,7 +1289,7 @@ def score_level(reqs, depth_samples, aborted, rate, args, model, sampler):
     overloaded = out["rho_measured"] >= 1.0
     unsteady = out["steady_mean_s"] > sla_s
 
-    half = args.warmup_requests + args.requests // 2
+    half = args.warmup_requests + len(measured) // 2
     first = [r.latency for r in resolved if r.index < half]
     second = [r.latency for r in resolved if r.index >= half]
     p95a, p95b = pct(first, 95), pct(second, 95)
@@ -1272,7 +1303,7 @@ def score_level(reqs, depth_samples, aborted, rate, args, model, sampler):
     # second half is a real share of the budget, backlog once it grew by more
     # than a tenth of the scored requests.
     drifting = drift > 1.25 and p95b > 0.5 * sla_s
-    backlogged = backlog_growth > 0.10 * args.requests
+    backlogged = backlog_growth > 0.10 * len(measured)
     out["stable"] = not (drifting or backlogged or overloaded or unsteady)
 
     met = out["sla_actual_s"] <= sla_s
@@ -1946,10 +1977,20 @@ def main():
         raise RuntimeError("--compile is only supported with --dtype bfloat16")
     if args.replicas < 1 or args.max_batch_size < 1:
         raise RuntimeError("--replicas and --max-batch-size must be >= 1")
-    if args.requests is None:
-        args.requests = 100 if args.device == "cpu" else 200
-    if args.requests < 20:
-        raise RuntimeError("--requests below 20 cannot support a p95")
+    if args.level_seconds is not None:
+        if not math.isfinite(args.level_seconds) or args.level_seconds <= 0:
+            raise RuntimeError("--level-seconds must be finite and positive")
+        if args.requests is not None:
+            raise RuntimeError("--level-seconds and --requests are mutually exclusive")
+    else:
+        if args.requests is None:
+            args.requests = 100 if args.device == "cpu" else 200
+        if args.requests < 20:
+            raise RuntimeError("--requests below 20 cannot support a p95")
+    if args.stop_on_p95_fail and not (
+        args.sweep and args.no_early_stop and args.sla_percentile == 95
+    ):
+        raise RuntimeError("--stop-on-p95-fail requires --sweep, --no-early-stop, and p95 SLA")
 
     ensure_dirs(OUTPUT_DIR)
 
@@ -1998,7 +2039,11 @@ def main():
     log(f"SLA        : p{args.sla_percentile:g} end-to-end <= {args.sla_s:g} s")
     log(f"Drop after : {args.drop_after_factor:g}x SLA queued "
         f"({args.drop_after_factor * args.sla_s:g} s)")
-    log(f"Requests   : {args.requests} scored + {args.warmup_requests} warmup per level")
+    if args.level_seconds is None:
+        log(f"Requests   : {args.requests} scored + {args.warmup_requests} warmup per level")
+    else:
+        log(f"Measure    : {args.level_seconds:g} s of scored arrivals per level "
+            f"after {args.warmup_requests} warmup requests")
     log(f"Calibrate  : {args.calibrate} generations per replica")
     log(f"Early stop : {'disabled' if args.no_early_stop else 'enabled'}")
     if args.model in GATED:
@@ -2067,9 +2112,12 @@ def main():
         router = backend.make_router(args.drop_after_factor * args.sla_s)
 
         async def probe(rate):
-            n = args.warmup_requests + args.requests
-            log(f"-> {rate * 60:8.3f} req/min  rho={rate / model.mu:5.2f}  "
-                f"{n} arrivals, ~{n / rate / 60:.0f} min unless stopped early")
+            if args.level_seconds is None:
+                n = args.warmup_requests + args.requests
+                window = f"{n} arrivals, ~{n / rate / 60:.0f} min unless stopped early"
+            else:
+                window = f"{args.level_seconds:g} s of scored arrivals"
+            log(f"-> {rate * 60:8.3f} req/min  rho={rate / model.mu:5.2f}  {window}")
             reqs, depths, aborted = await run_level(router, rate, args, prompts)
             if router.fatal:
                 raise RuntimeError(router.fatal)
@@ -2094,6 +2142,15 @@ def main():
                         r = await probe(rpm / 60.0)
                         if r["passed"] and rpm / 60.0 > best:
                             best, best_res = rpm / 60.0, r
+                        if args.stop_on_p95_fail:
+                            p95 = r.get("p95_s", math.nan)
+                            if math.isnan(p95):
+                                log("Sweep stopped: no scored p95 available.")
+                                break
+                            if p95 > args.sla_s:
+                                log(f"Sweep stopped: measured p95 {fmt_s(p95)} s "
+                                    f"exceeds {args.sla_s:g} s.")
+                                break
                     return best, best_res, False
                 return await search(probe, model.mu, args)
             finally:

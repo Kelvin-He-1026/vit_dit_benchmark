@@ -1,5 +1,5 @@
 OpenVINO text-to-image p95 latency at a 30-second target
-Run status is running.
+Run status is complete.
 
 Each complete observation uses all scored requests for its rate and seed.
 SDXL-Turbo and Sana-Sprint 1.6B target about 5 min warmup and 15 min scoring.
@@ -9,6 +9,9 @@ The CSV also includes the benchmark's capacity and stability verdicts.
 SDXL-Turbo
   301 req/min, seed 42, p95 62.1586 s (above 30 s), 4515/4515 scored requests resolved.
   301 req/min, seed 43, p95 62.2443 s (above 30 s), 4515/4515 scored requests resolved.
+    0/2 full-window runs across 2 seeds met the p95 target.
+  303 req/min, seed 42, p95 62.2587 s (above 30 s), 4545/4545 scored requests resolved.
+  303 req/min, seed 43, p95 62.4748 s (above 30 s), 4545/4545 scored requests resolved.
     0/2 full-window runs across 2 seeds met the p95 target.
 
 Sana-Sprint 0.6B
@@ -21,4 +24,12 @@ Sana-Sprint 0.6B
   160.16 req/min, seed 42, p95 32.4411 s (partial window after early stop), 372/700 scored requests resolved.
 
 Sana-Sprint 1.6B
-  Awaiting observations.
+  94 req/min, seed 42, p95 inf s (above 30 s), 1410/1410 scored requests resolved.
+  94 req/min, seed 43, p95 inf s (above 30 s), 1410/1410 scored requests resolved.
+    0/2 full-window runs across 2 seeds met the p95 target.
+  95 req/min, seed 42, p95 inf s (above 30 s), 1425/1425 scored requests resolved.
+  95 req/min, seed 43, p95 inf s (above 30 s), 1425/1425 scored requests resolved.
+    0/2 full-window runs across 2 seeds met the p95 target.
+  96 req/min, seed 42, p95 inf s (above 30 s), 1440/1440 scored requests resolved.
+  96 req/min, seed 43, p95 inf s (above 30 s), 1440/1440 scored requests resolved.
+    0/2 full-window runs across 2 seeds met the p95 target.

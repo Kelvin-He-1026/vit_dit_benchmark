@@ -1,0 +1,144 @@
+Timestamp  : 20261209_100721
+Run code   : ov-p95-10min-doubling
+Script     : server_dit_ov
+Backend    : openvino
+Model      : Efficient-Large-Model/Sana_Sprint_1.6B_1024px_diffusers
+Dataset    : byliutao/coco2014val_10k (prompts)
+Device     : cpu
+Server     : ThinkSystem SR630 V4
+CPU        : Intel(R) Xeon(R) 6740P
+CPU cores  : 96 logical, 96 physical, 2 sockets
+GPU        : NVIDIA L4 x2
+Dtype      : bfloat16
+Resolution : 1024x1024
+Steps      : 4
+Seed       : 42
+OpenVINO   : openvino 2026.4.1, optimum-intel 2.2.0 (CPU plugin, fp16 weights, inference precision bf16, dynamic shapes, 1 stream per replica, pinned)
+OV weights : fp16
+Quant      : disabled
+Replicas   : 4
+Devices    : cpu
+CPU bind   : 0-95
+Threads    : 24
+Batch size : 1 (max)
+Batch wait : 0 ms
+Allocator  : default
+Workload   : interactive
+Think time : 30 s
+SLA        : p95 end-to-end <= 30 s
+Drop after : 2x SLA queued (60 s)
+Measure    : 600 s of scored arrivals per level after 0 warmup requests
+Calibrate  : 5 generations per replica
+Early stop : disabled
+OV model   : /home/lhe4/vit_dit_first_cut/models/openvino/Efficient-Large-Model_Sana_Sprint_1.6B_1024px_diffusers/fp16
+Compile    : disabled (OpenVINO compiles the graph itself; torch.compile does not apply)
+  replica 0: cpu, 24 OpenVINO threads, 1 stream, bf16, pinning True, 24 cores visible
+  replica 1: cpu, 24 OpenVINO threads, 1 stream, bf16, pinning True, 24 cores visible
+  replica 2: cpu, 24 OpenVINO threads, 1 stream, bf16, pinning True, 24 cores visible
+  replica 3: cpu, 24 OpenVINO threads, 1 stream, bf16, pinning True, 24 cores visible
+  replica 0: warmed batch 1..1 in 4 s
+  replica 1: warmed batch 1..1 in 3 s
+  replica 2: warmed batch 1..1 in 4 s
+  replica 3: warmed batch 1..1 in 4 s
+
+=== CALIBRATION (batch 1, sequential, per replica) ===
+  replica 0: service mean 2.927 s  text 0.277  denoise 1.473  decode 1.172  jpeg 0.004
+  replica 1: service mean 3.207 s  text 0.389  denoise 1.355  decode 1.458  jpeg 0.004
+  replica 2: service mean 2.678 s  text 0.325  denoise 1.331  decode 1.016  jpeg 0.004
+  replica 3: service mean 2.569 s  text 0.194  denoise 1.256  decode 1.113  jpeg 0.004
+  service_mean_s      : 2.845
+  service_p95_s       : 3.620
+  service_cv2         : 0.0301
+  mu_rps              : 1.4059  (84.35 req/min, batch 1, all replicas)
+Resource monitor: RAPL counters unreadable, CPU power disabled
+Monitor    : host=psutil device=off cpu_power=off every 1000 ms
+
+=== SWEEP ===
+->    1.000 req/min  rho= 0.01  600 s of scored arrivals
+   p50=   2.28  p95=   2.40  p99=   2.45 s  ok=15/15  drop=0  batch=1.00  thr=1.82 img/min  cap=104.80/min  PASS  ok
+->    2.000 req/min  rho= 0.02  600 s of scored arrivals
+   p50=   2.28  p95=   2.40  p99=   2.45 s  ok=27/27  drop=0  batch=1.00  thr=2.85 img/min  cap=104.78/min  PASS  ok
+->    4.000 req/min  rho= 0.05  600 s of scored arrivals
+   p50=   2.28  p95=   2.55  p99=   2.68 s  ok=48/48  drop=0  batch=1.00  thr=4.95 img/min  cap=103.77/min  PASS  ok
+->    8.000 req/min  rho= 0.09  600 s of scored arrivals
+   p50=   2.26  p95=   2.72  p99=   3.02 s  ok=86/86  drop=0  batch=1.00  thr=9.05 img/min  cap=103.67/min  PASS  ok
+->   16.000 req/min  rho= 0.19  600 s of scored arrivals
+   p50=   2.28  p95=   2.80  p99=   3.25 s  ok=164/164  drop=0  batch=1.00  thr=16.45 img/min  cap=101.78/min  PASS  ok
+->   32.000 req/min  rho= 0.38  600 s of scored arrivals
+   p50=   2.38  p95=   3.18  p99=   3.99 s  ok=303/303  drop=0  batch=1.00  thr=30.33 img/min  cap=97.67/min  PASS  ok
+->   64.000 req/min  rho= 0.76  600 s of scored arrivals
+   p50=   3.08  p95=   6.48  p99=  10.11 s  ok=629/629  drop=0  batch=1.00  thr=62.36 img/min  cap=87.12/min  PASS  ok
+->  128.000 req/min  rho= 1.52  600 s of scored arrivals
+   p50=  62.25  p95=    inf  p99=    inf s  ok=906/1259  drop=353  batch=1.00  thr=82.15 img/min  cap=82.29/min  FAIL  p95 inf > 30 s
+Sweep stopped: measured p95 inf s exceeds 30 s.
+
+=== RESULT ===
+sla_seconds             : 30
+sla_percentile          : 95
+workload                : interactive
+calibrated_mu_rps       : 1.40589
+calibrated_service_s    : 2.8452
+replica_rss_gib_max     : 16.86
+max_qps                 : 1.06667
+max_requests_per_minute : 64.000
+max_images_per_hour     : 3840.0
+rho_at_capacity         : 0.759
+service_capacity_rpm    : 87.118
+rho_measured            : 0.735
+steady_state_mean_ms    : 3399.2
+max_concurrent_inflight : 3.82
+think_time_s            : 30
+max_concurrent_users    : 35.8
+images_per_second       : 1.03928
+goodput_rps             : 1.03928
+sla_attainment_pct      : 100.0
+
+users by think time (Little's Law, same measurement):
+  think_time=  0.0s        :        3.8 users
+  think_time= 15.0s        :       19.8 users
+  think_time= 30.0s        :       35.8 users
+  think_time= 60.0s        :       67.8 users
+
+at the winning level:
+  requests_measured     : 629
+  dropped               : 0
+  p50_ms                : 3075.7
+  p90_ms                : 5383.2
+  p95_ms                : 6480.8
+  p99_ms                : 10111.7
+  max_ms                : 11733.4
+  avg_ms_per_image      : 3582.2
+  predicted_mean_ms     : 3641.1
+  mean_batch_size       : 1.00
+  queue_depth_max       : 11
+  p95_drift             : x1.416
+
+  where the budget goes:
+    harness_lag_ms      : 2.4
+    queue_wait_ms       : 3612.7
+    inference_ms        : 3654.8
+    ipc_ms              : 0.8
+    text_encode_ms      : 286.7
+    denoise_ms          : 1264.0
+    vae_decode_ms       : 1198.0
+    jpeg_encode_ms      : 3.5
+    (queue/inference/ipc/lag are p95; the four stages are means)
+
+  resources (603 samples over the window):
+    sys_cores_busy_mean : 62.58
+    sys_cores_busy_max  : 94.18
+    sys_cpu_pct_mean    : 65.2
+    rss_gib_max         : 0.57
+    total_rss_gib_max   : 67.91
+    power_source        : none
+
+=== LADDER ===
+  req/min   rho   p50 s   p95 s   p99 s  mean s  pred s  img/min attain% drop batch qmax  cores  gpu%      W  verdict
+    1.000  0.01    2.28    2.40    2.45    2.29    2.85     1.82   100.0    0  1.00    0    3.6     -      -  PASS ok
+    2.000  0.02    2.28    2.40    2.45    2.29    2.85     2.85   100.0    0  1.00    0    4.5     -      -  PASS ok
+    4.000  0.05    2.28    2.55    2.68    2.31    2.85     4.95   100.0    0  1.00    0    6.5     -      -  PASS ok
+    8.000  0.09    2.26    2.72    3.02    2.32    2.85     9.05   100.0    0  1.00    0   10.1     -      -  PASS ok
+   16.000  0.19    2.28    2.80    3.25    2.36    2.85    16.45   100.0    0  1.00    0   16.9     -      -  PASS ok
+   32.000  0.38    2.38    3.18    3.99    2.51    2.89    30.33   100.0    0  1.00    3   30.0     -      -  PASS ok
+   64.000  0.76    3.08    6.48   10.11    3.58    3.64    62.36   100.0    0  1.00   11   62.6     -      -  PASS ok
+  128.000  1.52   62.25     inf     inf   54.54     inf    82.15     8.7  353  1.00  154   83.6     -      -  FAIL p95 inf > 30 s
